@@ -1,0 +1,33 @@
+[pipeline]
+name = "ai_script_pipeline"
+
+[[step]]
+id = "concept"
+prompt_path = "prompts/steps/01_concept.md"
+output_key = "concept"
+
+[[step]]
+id = "characters"
+prompt_path = "prompts/steps/02_characters.md"
+output_key = "characters"
+
+[[step]]
+id = "beat_sheet"
+prompt_path = "prompts/steps/03_beat_sheet.md"
+output_key = "beat_sheet"
+
+[[step]]
+id = "scene_list"
+prompt_path = "prompts/steps/04_scene_list.md"
+output_key = "scene_list"
+
+[[step]]
+id = "script_draft"
+prompt_path = "prompts/steps/05_script_draft.md"
+output_key = "script_draft"
+
+[[step]]
+id = "storyboard_prompts"
+prompt_path = "prompts/steps/06_storyboard_prompts.md"
+output_key = "storyboard_prompts"
+when_type_any = ["anime_short"]

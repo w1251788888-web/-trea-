@@ -1,0 +1,17 @@
+{
+  "project_name": "demo",
+  "project_id": "demo",
+  "project_type": "anime_short",
+  "project_config": {
+    "project_id": "demo",
+    "project_type": "anime_short",
+    "audience": "18-30，喜欢反转与高信息密度",
+    "episode_count": 3,
+    "episode_minutes": 2,
+    "draft_episode": 1,
+    "style_refs": "高能反转、轻喜、带一点悬疑",
+    "constraints": "避免血腥细节；避免明确违法教学；不写未成年人恋爱。"
+  },
+  "brief": "外卖员在送餐途中意外捡到一部会“预告下一分钟灾难”的旧手机；他靠预告躲过一次次事故，却发现预告的源头似乎就是他自己。",
+  "pipeline_path": "/Users/wangjiagang/Desktop/写作工作流/workflow/pipeline.toml"
+}

@@ -1,0 +1,8 @@
+project_id = "demo"
+project_type = "anime_short"
+audience = "18-30，喜欢反转与高信息密度"
+episode_count = 3
+episode_minutes = 2
+draft_episode = 1
+style_refs = "高能反转、轻喜、带一点悬疑"
+constraints = "避免血腥细节；避免明确违法教学；不写未成年人恋爱。"

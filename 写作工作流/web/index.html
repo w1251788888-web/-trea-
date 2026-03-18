@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 剧本工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-title">AI 剧本工作台</div>
+          <div class="brand-sub">短剧 / 动漫短剧 · 提示词库 · 数据集 · 网关调用</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btnShareLink">共享链接</button>
+          <button class="btn btn-secondary" id="btnAdminLogin">管理员登录</button>
+          <button class="btn btn-secondary" id="btnAdminLogout" style="display: none">退出管理</button>
+          <button class="btn" id="btnExportAll">导出全部</button>
+          <label class="btn btn-secondary">
+            导入全部
+            <input id="fileImportAll" type="file" accept="application/json" hidden />
+          </label>
+          <button class="btn btn-primary" id="btnSave">保存</button>
+        </div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <button class="nav-item active" data-tab="tabWorkbench">工作台</button>
+          <button class="nav-item" data-tab="tabPrompts">提示词库</button>
+          <button class="nav-item" data-tab="tabDataset">数据集/微调</button>
+          <button class="nav-item" data-tab="tabSettings">网关/模型</button>
+        </aside>
+
+        <main class="main">
+          <section id="tabWorkbench" class="tab active">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-title">项目输入</div>
+                <div class="field">
+                  <div class="label">项目类型</div>
+                  <select id="workProjectType">
+                    <option value="short_drama">短剧</option>
+                    <option value="anime_short">动漫短剧</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <div class="label">受众</div>
+                  <input id="workAudience" type="text" placeholder="例如：18-30，喜欢反转与高信息密度" />
+                </div>
+                <div class="field grid3">
+                  <div>
+                    <div class="label">集数</div>
+                    <input id="workEpisodeCount" type="number" min="1" value="3" />
+                  </div>
+                  <div>
+                    <div class="label">单集时长（分钟）</div>
+                    <input id="workEpisodeMinutes" type="number" min="1" value="2" />
+                  </div>
+                  <div>
+                    <div class="label">生成第几集剧本</div>
+                    <input id="workDraftEpisode" type="number" min="1" value="1" />
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="label">风格参考</div>
+                  <input id="workStyleRefs" type="text" placeholder="例如：高能反转、轻喜、带一点悬疑" />
+                </div>
+                <div class="field">
+                  <div class="label">约束与禁忌</div>
+                  <textarea id="workConstraints" rows="5" placeholder="例如：避免血腥细节；避免明确违法教学；不写未成年人恋爱。"></textarea>
+                </div>
+                <div class="field">
+                  <div class="label">原始选题/设定</div>
+                  <textarea id="workBrief" rows="8" placeholder="一句话选题也可以"></textarea>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">写作逻辑（可随时改写）</div>
+                <div class="field">
+                  <div class="label">系统规则（全局）</div>
+                  <textarea id="workSystemRules" rows="7"></textarea>
+                </div>
+                <div class="field">
+                  <label class="check">
+                    <input id="workInjectPromptLibrary" type="checkbox" />
+                    <span>把提示词库注入底层逻辑（所有模型必须遵守）</span>
+                  </label>
+                </div>
+                <div class="field">
+                  <div class="label">流程步骤（可编辑/切换）</div>
+                  <div class="row">
+                    <select id="workStepSelect"></select>
+                    <button class="btn btn-secondary" id="btnStepRun">运行本步</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <div class="label">本步提示词（可改）</div>
+                  <textarea id="workStepPrompt" rows="10"></textarea>
+                </div>
+                <div class="field">
+                  <div class="label">输出</div>
+                  <textarea id="workOutput" rows="12" placeholder="运行后会写入这里"></textarea>
+                </div>
+                <div class="row">
+                  <button class="btn" id="btnCopyOutput">复制输出</button>
+                  <button class="btn btn-secondary" id="btnSaveAsNote">保存为笔记</button>
+                </div>
+                <div class="status" id="workStatus"></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">笔记（本机保存）</div>
+              <div class="row">
+                <select id="noteSelect"></select>
+                <button class="btn btn-secondary" id="btnNoteLoad">加载</button>
+                <button class="btn btn-danger" id="btnNoteDelete">删除</button>
+              </div>
+              <div class="field">
+                <div class="label">内容</div>
+                <textarea id="noteContent" rows="10"></textarea>
+              </div>
+              <div class="row">
+                <button class="btn btn-primary" id="btnNoteSave">保存笔记</button>
+                <button class="btn" id="btnNoteExport">导出笔记</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabPrompts" class="tab">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-title">提示词分类</div>
+                <div class="row">
+                  <button class="btn btn-primary" id="btnAddCategory">新增分类</button>
+                  <button class="btn btn-secondary" id="btnAddPrompt">新增提示词</button>
+                </div>
+                <div class="list" id="categoryList"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">提示词编辑</div>
+                <div class="field">
+                  <div class="label">分类</div>
+                  <select id="promptCategory"></select>
+                </div>
+                <div class="field">
+                  <div class="label">标题</div>
+                  <input id="promptTitle" type="text" />
+                </div>
+                <div class="field">
+                  <div class="label">模板</div>
+                  <textarea id="promptTemplate" rows="18"></textarea>
+                </div>
+                <div class="field">
+                  <div class="label">标签（逗号分隔）</div>
+                  <input id="promptTags" type="text" placeholder="例如：去AI味,口语化,短句" />
+                </div>
+                <div class="row">
+                  <button class="btn btn-primary" id="btnPromptSave">保存提示词</button>
+                  <button class="btn btn-danger" id="btnPromptDelete">删除提示词</button>
+                  <button class="btn btn-secondary" id="btnPromptToWorkbench">送到工作台</button>
+                </div>
+                <div class="status" id="promptStatus"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabDataset" class="tab">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-title">剧本导入</div>
+                <div class="row">
+                  <label class="btn btn-secondary">
+                    选择文件（txt/md）
+                    <input id="fileScripts" type="file" accept=".txt,.md" multiple hidden />
+                  </label>
+                  <button class="btn" id="btnAddScriptFromText">从粘贴添加</button>
+                </div>
+                <div class="field">
+                  <div class="label">粘贴区（用于新增一条）</div>
+                  <textarea id="scriptPaste" rows="8" placeholder="把一段剧本文本粘贴到这里，然后点“从粘贴添加”"></textarea>
+                </div>
+                <div class="list" id="scriptList"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">微调数据集（可视化编辑 → 导出 JSONL）</div>
+                <div class="field">
+                  <div class="label">样本生成方式</div>
+                  <select id="datasetMode">
+                    <option value="style_rules">用“写作规则”做系统提示，剧本作为目标输出</option>
+                    <option value="script_rewrite">把原剧本改写成短剧/动漫短剧格式</option>
+                    <option value="auto_label">用模型自动生成训练样本（需要调用网关）</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <div class="label">训练指令模板（可改）</div>
+                  <textarea id="datasetInstruction" rows="7"></textarea>
+                </div>
+                <div class="field">
+                  <div class="label">训练输入模板（可改）</div>
+                  <textarea id="datasetInput" rows="7"></textarea>
+                </div>
+                <div class="row">
+                  <button class="btn btn-primary" id="btnBuildDataset">生成/刷新样本</button>
+                  <button class="btn" id="btnExportJsonl">导出 JSONL</button>
+                </div>
+                <div class="field">
+                  <div class="label">预览（前 5 条）</div>
+                  <pre class="pre" id="datasetPreview"></pre>
+                </div>
+                <div class="status" id="datasetStatus"></div>
+              </div>
+            </div>
+          </section>
+
+          <section id="tabSettings" class="tab">
+            <div class="grid2">
+              <div class="card">
+                <div class="card-title">网关设置</div>
+                <div class="field">
+                  <div class="label">Base URL</div>
+                  <input id="setBaseUrl" type="text" />
+                </div>
+                <div class="field">
+                  <div class="label">API Key</div>
+                  <input id="setApiKey" type="password" placeholder="只保存在本机浏览器" />
+                </div>
+                <div class="field">
+                  <div class="label">Model</div>
+                  <div class="row">
+                    <input
+                      id="setModel"
+                      type="text"
+                      list="modelDatalist"
+                      placeholder="例如：gpt-4.1-mini / deepseek-chat / qwen-max ..."
+                    />
+                    <button class="btn btn-secondary" id="btnFetchModels">拉取模型</button>
+                  </div>
+                  <datalist id="modelDatalist"></datalist>
+                </div>
+                <div class="field grid3">
+                  <div>
+                    <div class="label">Temperature</div>
+                    <input id="setTemperature" type="number" min="0" max="2" step="0.1" value="0.7" />
+                  </div>
+                  <div>
+                    <div class="label">端口（可选）</div>
+                    <input id="setPortHint" type="text" value="8080" disabled />
+                  </div>
+                  <div>
+                    <div class="label">连接测试</div>
+                    <button class="btn btn-secondary" id="btnTestChat">测试</button>
+                  </div>
+                </div>
+                <div class="status" id="setStatus"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-title">说明</div>
+                <div class="help">
+                  <div class="help-item">这个页面是可视化编辑器：提示词、写作逻辑、剧本数据集都能随时改。</div>
+                  <div class="help-item">网关请求走本机代理（同域名），避免浏览器跨域问题。</div>
+                  <div class="help-item">“微调”以“训练集导出 JSONL”为主，你可以把 JSONL 交给任何支持微调的平台。</div>
+                  <div class="help-item">线上部署到 Vercel 时同样支持 /api 代理，不需要你额外安装插件。</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

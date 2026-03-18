@@ -1,0 +1,7 @@
+{
+  "name": "writerflow",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}
